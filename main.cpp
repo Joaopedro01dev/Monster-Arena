@@ -1,4 +1,6 @@
 #include <iostream>
+#include <limits>
+#include <string>
 #include <vector>
 #include <ctime>
 #include <cstdlib>
@@ -8,19 +10,37 @@
 #include "Goblin.h"
 using namespace std;
 
+int lerInteiro(const string& mensagem, int minimo, int maximo){
+    int numero;
+
+    cout << mensagem;
+    while(!(cin >> numero) || numero < minimo || numero > maximo){
+        if(cin.eof()){
+            cout << "\n";
+            exit(0);
+        }
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Valor invalido! Digite novamente: ";
+    }
+
+    return numero;
+}
+
 int main(){
     srand(static_cast<unsigned int>(time(nullptr)));
 
-    cout << "Para iniciarmos, digites as informacoes sobre o Heroi\n";
+    cout << "Para iniciarmos, digite as informacoes sobre o Heroi\n";
     string nome;
-    int vida, ataque;
 
     cout << "NOME: ";
-    getline(cin, nome);
-    cout << "VIDA: ";
-    cin >> vida;
-    cout << "ATAQUE: ";
-    cin >> ataque;
+    while(getline(cin, nome) && nome.empty()){
+        cout << "O nome nao pode ficar vazio. Digite novamente: ";
+    }
+
+    int vida = lerInteiro("VIDA: ", 1, numeric_limits<int>::max());
+    int ataque = lerInteiro("ATAQUE: ", 1, numeric_limits<int>::max());
 
     Hero jogador(nome, vida, ataque);
     vector<Creature*> inimigos;
@@ -37,9 +57,7 @@ int main(){
         while(jogador.estaVivo() && monstro->estaVivo()){
             cout << "Sua vida: " << jogador.getVida() << " | Vida do " << monstro->getNome() << ": " << monstro->getVida() << "\n";
             cout << "Escolha sua acao:\n1. Atacar\n2. Defender\n";
-            cout << "> ";
-            int escolha;
-            cin >> escolha;
+            int escolha = lerInteiro("> ", 1, 2);
 
             if(escolha == 1){
                 int dano = jogador.realizarAtaque();
@@ -55,16 +73,17 @@ int main(){
             if(monstro->estaVivo()){
                 int acaoAleatoria = rand() % 2;
                 int danoMonstro;
+                int vidaAntes = jogador.getVida();
 
                 if(acaoAleatoria == 0){
                     danoMonstro = monstro->realizarAtaque();
                     jogador.receberDano(danoMonstro);
-                    cout << "O " << monstro->getNome() << " ataca voce causando " << danoMonstro << " de dano!\n";
+                    cout << "O " << monstro->getNome() << " ataca voce causando " << vidaAntes - jogador.getVida() << " de dano!\n";
                 }
                 else{
                     danoMonstro = monstro->realizarAtaque() * 1.5;
                     jogador.receberDano(danoMonstro);
-                    cout << "Que azar! O " << monstro->getNome() << " atacou voce com dano extra!\n";
+                    cout << "Que azar! O " << monstro->getNome() << " atacou voce com dano extra, causando " << vidaAntes - jogador.getVida() << " de dano!\n";
                 }
             }
         }
@@ -73,12 +92,12 @@ int main(){
             cout << "Voce derrotou o " << monstro->getNome() << "!\n";
         }
         else{
-            cout << "\nVoce foi derrotado...  Fim de jogo!\n";
+            cout << "\nVoce foi derrotado, " << jogador.getNome() << "...  Fim de jogo!\n";
         }
     }
 
     if(jogador.estaVivo()){
-        cout << "PARABENS! Voce derrotou todos os monstros!\n\n";
+        cout << "PARABENS, " << jogador.getNome() << "! Voce derrotou todos os monstros!\n\n";
     }
 
     for(Creature* m : inimigos){

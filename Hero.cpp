@@ -1,6 +1,6 @@
 #include "Hero.h"
 
-Hero::Hero(std::string n, int v, int a) : Creature("Hero", v, a), defendendo(false) {}
+Hero::Hero(std::string n, int v, int a) : Creature(n, v, a), defendendo(false) {}
 
 int Hero::realizarAtaque(){
     return ataque;
